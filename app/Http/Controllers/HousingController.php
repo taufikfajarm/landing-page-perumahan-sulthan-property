@@ -27,11 +27,20 @@ class HousingController extends Controller
                 ->firstOrFail();
         });
 
-        $marketings = Cache::remember('active_marketings_sidebar', 3600, function () {
-            return \App\Models\Marketing::active()->ordered()->take(3)->get();
+        $allMarketings = Cache::remember('active_marketings_all', 3600, function () {
+            return \App\Models\Marketing::active()->ordered()->get();
         });
+
+        $marketings = $allMarketings->take(3);
+
+        $rolledMarketing = null;
+        if ($allMarketings->isNotEmpty()) {
+            Cache::add('housing_marketing_rotation_idx', 0, now()->addDays(30));
+            $rotationIdx = (int) Cache::increment('housing_marketing_rotation_idx');
+            $rolledMarketing = $allMarketings->values()->get(($rotationIdx - 1) % $allMarketings->count());
+        }
         
-        return view('housing.show', compact('housing', 'marketings'));
+        return view('housing.show', compact('housing', 'marketings', 'rolledMarketing'));
     }
 
     public function showType($housingSlug, $typeSlug)
