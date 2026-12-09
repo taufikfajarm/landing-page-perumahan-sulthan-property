@@ -31,7 +31,7 @@ class HousingController extends Controller
             return \App\Models\Marketing::active()->ordered()->get();
         });
 
-        $marketings = $allMarketings->take(3);
+        $marketings = $allMarketings->shuffle()->take(3);
 
         $rolledMarketing = null;
         if ($allMarketings->isNotEmpty()) {
