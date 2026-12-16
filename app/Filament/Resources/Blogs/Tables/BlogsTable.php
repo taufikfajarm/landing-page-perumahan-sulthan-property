@@ -30,7 +30,6 @@ class BlogsTable
                     ->sortable()
                     ->limit(45)
                     ->weight('medium')
-                    ->description(fn ($record): string => '/' . $record->slug)
                     ->tooltip(fn ($record): string => $record->title),
                 TextColumn::make('content')
                     ->label('Konten')
