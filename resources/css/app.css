@@ -50,15 +50,24 @@
 
 /* Article Content Styling */
 .article-content {
-    font-size: 1.125rem;
-    line-height: 1.6;
+    font-size: 1rem;
+    line-height: 1.75;
     color: #374151;
-    white-space: pre-line;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+@media (min-width: 640px) {
+    .article-content {
+        font-size: 1.0625rem;
+        line-height: 1.75;
+    }
 }
 
 .article-content p {
-    margin-bottom: 1rem;
-    line-height: 1.6;
+    margin-bottom: 1.125rem;
+    line-height: 1.75;
     color: #374151;
 }
 
@@ -198,4 +207,35 @@
     background-color: transparent;
     padding: 0;
     color: inherit;
+}
+
+.article-content table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.article-content th,
+.article-content td {
+    border: 1px solid #e5e7eb;
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.article-content th {
+    background-color: #f9fafb;
+    font-weight: 600;
+    color: #111827;
+}
+
+.article-content tr:nth-child(even) td {
+    background-color: #fafafa;
 }

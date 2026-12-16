@@ -31,7 +31,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {{-- Main Content --}}
-            <div class="lg:col-span-2">
+            <div class="lg:col-span-2 min-w-0">
                 {{-- Banner Ad (if type is banner) --}}
                 @if($ad && $ad->ad_type === 'banner')
                     <x-blog-ad-banner :ad="$ad" />
@@ -39,31 +39,37 @@
 
                 {{-- Featured Image --}}
                 @if($blog->featured_image)
-                <div class="mb-6">
+                <div class="mb-5 sm:mb-6">
                     <img src="{{ get_image_url($blog->featured_image) }}" alt="{{ $blog->title }}" class="w-full rounded-xl shadow-lg">
                 </div>
                 @endif
 
                 {{-- Article Header --}}
-                <div class="bg-white rounded-xl shadow-md p-8 mb-4">
-                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">{{ $blog->title }}</h1>
+                <div class="bg-white rounded-xl shadow-md p-5 sm:p-6 md:p-8 mb-4">
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3 leading-snug sm:leading-tight">{{ $blog->title }}</h1>
                     
-                    <div class="flex items-center text-sm text-gray-500 mb-4 pb-4 border-b">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        {{ $blog->published_at->translatedFormat('d F Y') }}
-                        <span class="mx-2">•</span>
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                        </svg>
-                        Sulthan Property
-                        <span class="mx-2">•</span>
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                        </svg>
-                        {{ $blog->views }} views
+                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-500 mb-5 pb-4 border-b border-gray-100">
+                        <span class="inline-flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            {{ $blog->published_at->translatedFormat('d M Y') }}
+                        </span>
+                        <span class="text-gray-300">•</span>
+                        <span class="inline-flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                            Sulthan Property
+                        </span>
+                        <span class="text-gray-300">•</span>
+                        <span class="inline-flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                            {{ number_format($blog->views) }} views
+                        </span>
                     </div>
 
                     {{-- Article Content --}}
