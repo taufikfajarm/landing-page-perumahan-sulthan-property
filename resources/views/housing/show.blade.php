@@ -176,7 +176,7 @@
 @endpush
 
 @section('content')
-<div class="housing-transition">
+<div class="housing-transition" x-data="floorPlanModal()" @keydown.escape.window="close()">
     {{-- Breadcrumb Navigation --}}
     <div class="bg-slate-100 border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
@@ -448,15 +448,30 @@
                                         @endif
 
                                         @if($type->floor_plan)
-                                        <figure class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 text-center">
-                                            <img src="{{ get_image_url($type->floor_plan) }}" alt="Denah Rumah Tipe {{ $type->name }}" class="w-full max-h-52 object-contain mx-auto p-2" loading="lazy" width="600" height="400">
-                                            <figcaption class="py-2 px-3 text-xs font-semibold text-slate-700 bg-slate-100 border-t border-slate-200">Denah Tata Ruang Tipe {{ $type->name }}</figcaption>
+                                        <figure class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 text-center group">
+                                            <button type="button"
+                                                    @click="open({
+                                                        src: '{{ get_image_url($type->floor_plan) }}',
+                                                        title: 'Denah Tata Ruang Tipe {{ addslashes($type->name) }}',
+                                                        specs: '{{ $type->land_size ? 'LT ' . $type->land_size . ' m²' : '' }}{{ $type->building_size ? ' • LB ' . $type->building_size . ' m²' : '' }} • {{ $type->bedrooms }} KT • {{ $type->bathrooms }} KM'
+                                                    })"
+                                                    class="relative block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-600 cursor-zoom-in">
+                                                <img src="{{ get_image_url($type->floor_plan) }}" alt="Denah Rumah Tipe {{ $type->name }}" class="w-full max-h-52 object-contain mx-auto p-2 transition-transform duration-200 group-hover:scale-[1.02]" loading="lazy" width="600" height="400">
+                                                <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/85 text-white text-[11px] font-semibold shadow-xs group-hover:bg-primary-700 transition">
+                                                    <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                                                    <span>Perbesar</span>
+                                                </span>
+                                            </button>
+                                            <figcaption class="py-2 px-3 text-xs font-semibold text-slate-700 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-2">
+                                                <span>Denah Tata Ruang Tipe {{ $type->name }}</span>
+                                                <span class="text-[11px] text-primary-700 font-bold">Klik untuk full screen</span>
+                                            </figcaption>
                                         </figure>
                                         @endif
                                     </div>
 
                                     {{-- Kolom Simulasi Angsuran KPR --}}
-                                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between h-full">
+                                    <div x-data="{ showInstallments: false }" class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between h-full">
                                         <div>
                                             <div class="flex items-center justify-between gap-2 mb-3">
                                                 <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Estimasi Angsuran KPR</h4>
@@ -465,21 +480,35 @@
                                                 @endif
                                             </div>
 
-                                            @if($type->installmentPlans && $type->installmentPlans->count() > 0)
-                                            <div class="space-y-2 mb-4">
-                                                @foreach($type->installmentPlans->sortBy('tenor_years') as $plan)
-                                                <div class="flex items-center justify-between p-3 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm">
-                                                    <span class="font-semibold text-slate-700">Tenor {{ $plan->tenor_years }} Tahun</span>
-                                                    <div class="text-right">
-                                                        <span class="font-bold text-slate-900">Rp {{ number_format($plan->monthly_payment, 0, ',', '.') }}</span>
-                                                        <span class="text-xs text-slate-600 block">/ bulan</span>
+                                            <button type="button"
+                                                    @click="showInstallments = !showInstallments"
+                                                    :aria-expanded="showInstallments.toString()"
+                                                    aria-controls="installment-panel-{{ $type->id }}"
+                                                    class="w-full min-h-[44px] mb-4 inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs sm:text-sm font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 transition cursor-pointer">
+                                                <span x-text="showInstallments ? 'Sembunyikan Estimasi Angsuran' : 'Tampilkan Estimasi Angsuran'"></span>
+                                                <svg class="w-4 h-4 text-slate-600 shrink-0 transition-transform duration-200" :class="showInstallments ? 'rotate-180' : ''" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                            </button>
+
+                                            <div id="installment-panel-{{ $type->id }}"
+                                                 x-show="showInstallments"
+                                                 x-collapse
+                                                 style="display: none;">
+                                                @if($type->installmentPlans && $type->installmentPlans->count() > 0)
+                                                <div class="space-y-2 mb-4">
+                                                    @foreach($type->installmentPlans->sortBy('tenor_years') as $plan)
+                                                    <div class="flex items-center justify-between p-3 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm">
+                                                        <span class="font-semibold text-slate-700">Tenor {{ $plan->tenor_years }} Tahun</span>
+                                                        <div class="text-right">
+                                                            <span class="font-bold text-slate-900">Rp {{ number_format($plan->monthly_payment, 0, ',', '.') }}</span>
+                                                            <span class="text-xs text-slate-600 block">/ bulan</span>
+                                                        </div>
                                                     </div>
+                                                    @endforeach
                                                 </div>
-                                                @endforeach
+                                                @else
+                                                <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">Simulasi angsuran KPR fleksibel menyesuaikan uang muka (DP) dan tenor bank pilihan Anda.</p>
+                                                @endif
                                             </div>
-                                            @else
-                                            <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">Simulasi angsuran KPR fleksibel menyesuaikan uang muka (DP) dan tenor bank pilihan Anda.</p>
-                                            @endif
                                         </div>
 
                                         <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -867,6 +896,95 @@
             </div>
         </div>
     </main>
+    {{-- Full-Page Interactive Modal Denah Tata Ruang --}}
+    <div x-show="isOpen"
+         x-transition.opacity.duration.200ms
+         style="display: none;"
+         @click.self="close()"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="floorplan-modal-title"
+         class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs p-2 sm:p-5 flex items-center justify-center">
+        <div class="w-full max-w-6xl h-[92vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+            {{-- Modal Header --}}
+            <div class="px-4 sm:px-6 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <h3 id="floorplan-modal-title" class="text-sm sm:text-lg font-bold text-slate-900 truncate" x-text="title"></h3>
+                    <p class="text-xs text-slate-600 truncate" x-text="specs"></p>
+                </div>
+
+                {{-- Toolbar Interaktif --}}
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button type="button"
+                            @click="zoomOut()"
+                            :disabled="scale <= minScale"
+                            aria-label="Perkecil denah"
+                            title="Perkecil"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 transition">
+                        <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                    </button>
+
+                    <button type="button"
+                            @click="resetView()"
+                            title="Reset zoom ke 100%"
+                            class="inline-flex items-center justify-center min-w-[58px] h-10 px-2.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 transition"
+                            x-text="Math.round(scale * 100) + '%'">
+                    </button>
+
+                    <button type="button"
+                            @click="zoomIn()"
+                            :disabled="scale >= maxScale"
+                            aria-label="Perbesar denah"
+                            title="Perbesar"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 transition">
+                        <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    </button>
+
+                    <button type="button"
+                            @click="rotate()"
+                            aria-label="Putar denah 90 derajat"
+                            title="Putar 90°"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 transition">
+                        <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    </button>
+
+                    <button type="button"
+                            @click="close()"
+                            aria-label="Tutup modal denah"
+                            title="Tutup (Esc)"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 hover:bg-slate-800 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 transition ml-1">
+                        <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            {{-- Interactive Viewport --}}
+            <div class="flex-1 relative overflow-hidden bg-slate-100 select-none flex items-center justify-center touch-none"
+                 :class="scale > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'"
+                 @wheel.prevent="onWheel($event)"
+                 @dblclick="toggleZoom()"
+                 @pointerdown="startDrag($event)"
+                 @pointermove="onDrag($event)"
+                 @pointerup="endDrag()"
+                 @pointercancel="endDrag()">
+                <img :src="src"
+                     :alt="title"
+                     draggable="false"
+                     class="max-w-full max-h-full object-contain p-4 transition-transform duration-150 ease-out"
+                     :class="isDragging ? '!transition-none' : ''"
+                     :style="`transform: translate(${panX}px, ${panY}px) scale(${scale}) rotate(${rotation}deg);`">
+            </div>
+
+            {{-- Modal Footer --}}
+            <div class="px-4 sm:px-6 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 shrink-0">
+                <span>Scroll atau klik 2x untuk zoom • Geser gambar saat diperbesar • Tekan Esc untuk menutup</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="resetView()" class="font-semibold text-primary-700 hover:underline px-2 py-1 rounded">Reset Tampilan</button>
+                    <button type="button" @click="close()" class="font-semibold text-slate-800 hover:bg-slate-200 bg-slate-100 border border-slate-300 px-3 py-1 rounded-lg transition">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 
@@ -1040,3 +1158,89 @@ function siteplanViewer(sipId) {
 </script>
 @endpush
 @endif
+
+@push('scripts')
+<script>
+function floorPlanModal() {
+    return {
+        isOpen: false,
+        src: '',
+        title: '',
+        specs: '',
+        scale: 1,
+        minScale: 0.75,
+        maxScale: 3.5,
+        rotation: 0,
+        panX: 0,
+        panY: 0,
+        isDragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        open(payload) {
+            this.src = payload.src || '';
+            this.title = payload.title || 'Denah Tata Ruang';
+            this.specs = payload.specs || '';
+            this.resetView();
+            this.isOpen = true;
+            document.body.classList.add('overflow-hidden');
+        },
+        close() {
+            if (!this.isOpen) return;
+            this.isOpen = false;
+            this.isDragging = false;
+            document.body.classList.remove('overflow-hidden');
+        },
+        resetView() {
+            this.scale = 1;
+            this.rotation = 0;
+            this.panX = 0;
+            this.panY = 0;
+        },
+        zoomIn() {
+            this.scale = Math.min(this.maxScale, +(this.scale + 0.25).toFixed(2));
+        },
+        zoomOut() {
+            this.scale = Math.max(this.minScale, +(this.scale - 0.25).toFixed(2));
+            if (this.scale <= 1) {
+                this.panX = 0;
+                this.panY = 0;
+            }
+        },
+        toggleZoom() {
+            if (this.scale > 1) {
+                this.scale = 1;
+                this.panX = 0;
+                this.panY = 0;
+            } else {
+                this.scale = 2;
+            }
+        },
+        rotate() {
+            this.rotation = (this.rotation + 90) % 360;
+        },
+        onWheel(e) {
+            if (e.deltaY < 0) {
+                this.zoomIn();
+            } else {
+                this.zoomOut();
+            }
+        },
+        startDrag(e) {
+            if (this.scale <= 1) return;
+            this.isDragging = true;
+            this.dragStartX = e.clientX - this.panX;
+            this.dragStartY = e.clientY - this.panY;
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+        },
+        onDrag(e) {
+            if (!this.isDragging) return;
+            this.panX = e.clientX - this.dragStartX;
+            this.panY = e.clientY - this.dragStartY;
+        },
+        endDrag() {
+            this.isDragging = false;
+        }
+    };
+}
+</script>
+@endpush
