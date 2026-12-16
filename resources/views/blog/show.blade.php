@@ -1,30 +1,29 @@
 @extends('layouts.app')
 
-@section('title', $blog->meta_title ?: $blog->title)
-@section('meta_description', $blog->meta_description ?: $blog->excerpt)
+@php
+    $ogTitle = $blog->meta_title ?: $blog->title;
+    $ogDescription = $blog->meta_description ?: $blog->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($blog->content), 160);
+    $ogImage = $blog->featured_image ? get_image_url($blog->featured_image) : asset('images/og-image.jpg');
+    $shareText = $blog->title . "\n\nBaca selengkapnya dengan klik link berikut:\n" . url()->current();
+@endphp
+
+@section('title', $ogTitle)
+@section('meta_description', $ogDescription)
 @section('meta_keywords', $blog->meta_keywords)
+@section('og_type', 'article')
+@section('og_title', $ogTitle)
+@section('og_description', $ogDescription)
+@section('og_image', $ogImage)
+@section('twitter_title', $ogTitle)
+@section('twitter_description', $ogDescription)
+@section('twitter_image', $ogImage)
 
-{{-- Enhanced Open Graph Tags --}}
-<meta property="og:type" content="article">
-<meta property="og:title" content="{{ $blog->meta_title ?: $blog->title }}">
-<meta property="og:description" content="{{ $blog->meta_description ?: $blog->excerpt }}">
-<meta property="og:url" content="{{ url()->current() }}">
-<meta property="og:site_name" content="Sulthan Property">
-@if($blog->featured_image)
-<meta property="og:image" content="{{ get_image_url($blog->featured_image) }}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-@endif
-<meta property="article:published_time" content="{{ $blog->published_at->toIso8601String() }}">
-<meta property="article:author" content="Sulthan Property">
-
-{{-- Twitter Card Tags --}}
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{{ $blog->meta_title ?: $blog->title }}">
-<meta name="twitter:description" content="{{ $blog->meta_description ?: $blog->excerpt }}">
-@if($blog->featured_image)
-<meta name="twitter:image" content="{{ get_image_url($blog->featured_image) }}">
-@endif
+@push('seo')
+    @if($blog->published_at)
+        <meta property="article:published_time" content="{{ $blog->published_at->toIso8601String() }}">
+    @endif
+    <meta property="article:author" content="Sulthan Property">
+@endpush
 
 
 @section('content')
@@ -89,7 +88,7 @@
                         </a>
 
                         {{-- WhatsApp --}}
-                        <a href="https://wa.me/?text={{ urlencode($blog->title . ' - ' . url()->current()) }}" 
+                        <a href="https://wa.me/?text={{ urlencode($shareText) }}" 
                            target="_blank" 
                            rel="noopener noreferrer"
                            class="inline-flex items-center gap-2 bg-[#25D366] text-white px-4 py-2 rounded-lg hover:bg-[#1da851] transition">
@@ -100,7 +99,7 @@
                         </a>
 
                         {{-- Telegram --}}
-                        <a href="https://t.me/share/url?url={{ urlencode(url()->current()) }}&text={{ urlencode($blog->title) }}" 
+                        <a href="https://t.me/share/url?url={{ urlencode(url()->current()) }}&text={{ urlencode($blog->title . ' - Baca selengkapnya dengan klik link berikut:') }}" 
                            target="_blank" 
                            rel="noopener noreferrer"
                            class="inline-flex items-center gap-2 bg-[#0088cc] text-white px-4 py-2 rounded-lg hover:bg-[#0077b5] transition">

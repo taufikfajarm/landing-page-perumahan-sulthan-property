@@ -16,7 +16,7 @@
     <link rel="canonical" href="{{ url()->current() }}">
     
     {{-- Open Graph / Facebook --}}
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="Sulthan Property">
     <meta property="og:locale" content="id_ID">
     <meta property="og:title" content="@yield('og_title', 'Sulthan Property - Perumahan Berkualitas')">
