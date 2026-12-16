@@ -33,7 +33,7 @@
     <meta name="twitter:image" content="@yield('twitter_image', asset('images/og-image.jpg'))">
     
     {{-- Favicon --}}
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg?v=2') }}">
     
     {{-- JSON-LD Structured Data --}}
     <script type="application/ld+json">
