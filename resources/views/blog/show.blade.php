@@ -74,7 +74,7 @@
 
                     {{-- Article Content --}}
                     <div class="article-content">
-                        {!! $blog->content !!}
+                        {!! $blog->rendered_content !!}
                     </div>
                 </div>
 

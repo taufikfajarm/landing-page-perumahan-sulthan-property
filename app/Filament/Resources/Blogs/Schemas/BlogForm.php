@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Blogs\Schemas;
 
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\ArticleImageBlock;
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\BlogAdBlock;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -49,6 +51,11 @@ class BlogForm
                             ->fileAttachmentsDisk('public')
                             ->fileAttachmentsDirectory('blog-content-images')
                             ->fileAttachmentsVisibility('public')
+                            ->customBlocks([
+                                ArticleImageBlock::class,
+                                BlogAdBlock::class,
+                            ])
+                            ->helperText('Gunakan ikon Custom Blocks di toolbar (atau seret dari panel kanan) untuk menyelipkan gambar atau iklan di antara paragraf.')
                             ->columnSpanFull(),
                     ]),
 

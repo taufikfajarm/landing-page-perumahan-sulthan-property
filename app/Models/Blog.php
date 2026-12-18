@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\ArticleImageBlock;
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\BlogAdBlock;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -62,6 +65,22 @@ class Blog extends Model
     public function getMetaDescriptionAttribute($value)
     {
         return $value ?? $this->excerpt ?? Str::limit(strip_tags($this->content), 160);
+    }
+
+    public function getRenderedContentAttribute(): string
+    {
+        if (blank($this->content)) {
+            return '';
+        }
+
+        return RichContentRenderer::make($this->content)
+            ->fileAttachmentsDisk('public')
+            ->fileAttachmentsVisibility('public')
+            ->customBlocks([
+                ArticleImageBlock::class,
+                BlogAdBlock::class,
+            ])
+            ->toUnsafeHtml();
     }
 
     /**

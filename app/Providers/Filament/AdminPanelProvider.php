@@ -59,7 +59,12 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): string => '<style>.fi-fo-rich-editor .fi-fo-rich-editor-content{min-height:300px;display:flex;flex-direction:column;cursor:text}.fi-fo-rich-editor .fi-fo-rich-editor-content .tiptap{flex:1;min-height:260px;cursor:text}</style>',
+                fn (): string => '<style>
+                    .fi-fo-rich-editor .fi-fo-rich-editor-content{min-height:300px;display:flex;flex-direction:column;cursor:text}
+                    .fi-fo-rich-editor .fi-fo-rich-editor-content .tiptap{flex:1;min-height:260px;cursor:text}
+                    .fi-fo-rich-editor .fi-fo-rich-editor-toolbar{position:sticky;top:4rem;z-index:15;background-color:#ffffff;border-top-left-radius:0.5rem;border-top-right-radius:0.5rem}
+                    .dark .fi-fo-rich-editor .fi-fo-rich-editor-toolbar{background-color:#242427}
+                </style>',
             );
     }
 }

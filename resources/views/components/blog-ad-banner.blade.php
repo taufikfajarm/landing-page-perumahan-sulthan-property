@@ -1,7 +1,16 @@
 {{-- Banner Ad Component --}}
 @props(['ad'])
 
-<div class="bg-white rounded-xl shadow-md overflow-hidden mb-6 group">
+<div data-promo-box class="bg-white rounded-xl shadow-md overflow-hidden mb-6 group relative">
+    <button type="button"
+            onclick="const box = this.closest('[data-promo-box]'); if (box) box.style.display = 'none';"
+            aria-label="Tutup iklan"
+            title="Tutup iklan"
+            class="absolute top-2.5 right-2.5 z-10 inline-flex items-center justify-center w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 text-white transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+    </button>
     <div class="relative">
         {{-- Ad Image --}}
         @php
@@ -18,11 +27,11 @@
              onerror="this.src='https://via.placeholder.com/1200x400?text=No+Image'">
         
         {{-- Overlay Gradient --}}
-        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent"></div>
         
         {{-- Ad Title --}}
         <div class="absolute bottom-0 left-0 right-0 p-4">
-            <h3 class="text-white font-bold text-lg mb-2">{{ $ad->title }}</h3>
+            <h3 class="text-white font-bold text-lg mb-2 drop-shadow-sm">{{ $ad->title }}</h3>
             
             {{-- WhatsApp Button --}}
             <a href="{{ route('blog-ad.click', $ad->id) }}" 

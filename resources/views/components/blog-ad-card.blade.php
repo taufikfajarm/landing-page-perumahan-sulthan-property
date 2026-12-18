@@ -1,7 +1,16 @@
 {{-- Card Ad Component --}}
 @props(['ad'])
 
-<div class="bg-white rounded-xl shadow-md overflow-hidden mb-6 hover:shadow-xl transition-shadow duration-300">
+<div data-promo-box class="bg-white rounded-xl shadow-md overflow-hidden mb-6 hover:shadow-xl transition-shadow duration-300 relative">
+    <button type="button"
+            onclick="const box = this.closest('[data-promo-box]'); if (box) box.style.display = 'none';"
+            aria-label="Tutup iklan"
+            title="Tutup iklan"
+            class="absolute top-2.5 right-2.5 z-10 inline-flex items-center justify-center w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 text-white transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+    </button>
     {{-- Ad Image --}}
     <div class="relative overflow-hidden">
         @php
